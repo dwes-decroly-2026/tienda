@@ -10,15 +10,12 @@ import es.decroly.tienda_decroly.repositories.FamiliaRepository;
 import es.decroly.tienda_decroly.repositories.ProductoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -28,6 +25,7 @@ import java.util.List;
 public class ProductoServiceJpa implements ProductoService {
     private final ProductoRepository productoRepository;
     private final FamiliaRepository familiaRepository;
+
     @Override
     public List<Producto> listar() {
         return productoRepository.findAll();
@@ -35,8 +33,8 @@ public class ProductoServiceJpa implements ProductoService {
 
     @Override
     public Producto buscarPorId(Long id) {
-        Producto producto =  productoRepository.findById(id).orElse(null);
-        if (producto == null){
+        Producto producto = productoRepository.findById(id).orElse(null);
+        if (producto == null) {
             throw new RecursoNoEncontradoException("No existe el producto con id " + id);
         }
         return producto;
@@ -110,7 +108,7 @@ public class ProductoServiceJpa implements ProductoService {
 
     @Override
     public List<Producto> listarMasCarosQueLaMedia() {
-       return productoRepository.buscarMasCarosQueLaMedia();
+        return productoRepository.buscarMasCarosQueLaMedia();
 
     }
 
@@ -145,6 +143,25 @@ public class ProductoServiceJpa implements ProductoService {
     @Override
     public List<Producto> listarPorFamilia(Long familiaId) {
         return productoRepository.findByFamiliaId(familiaId);
+    }
+
+    @Override
+    @Transactional
+    public int trasladar(Long origenId, Long destinoId) {
+        Familia destino = familiaRepository.findById(destinoId).orElse(null);
+        if (destino == null) {
+            throw new PeticionIncorrectaException(
+                    "No existe la familia " + destinoId);
+        }
+        List<Producto> productos =
+                productoRepository.findByFamiliaId(origenId);
+        int contador = 0;
+        for (Producto producto : productos) {
+            producto.setFamilia(destino);
+            productoRepository.save(producto);
+            contador++;
+        }
+        return contador;
     }
 
 

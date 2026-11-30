@@ -69,4 +69,6 @@ public interface ProductoService {
     PaginaProductosDto listarPagina(int pagina, int tamano, String orden);
 
     List<Producto> listarPorFamilia(Long familiaId);
+
+    int trasladar(Long origen, Long destino);
 }

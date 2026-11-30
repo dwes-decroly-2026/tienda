@@ -25,5 +25,6 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
                                       @Param("max") BigDecimal max);
 
     List<Producto> findByFamiliaId(Long familiaId);
+    boolean existsByFamiliaId(Long familiaId);
 }
 

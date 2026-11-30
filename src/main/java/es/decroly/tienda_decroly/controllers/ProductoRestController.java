@@ -4,6 +4,7 @@ import es.decroly.tienda_decroly.domain.Producto;
 import es.decroly.tienda_decroly.dto.PaginaProductosDto;
 import es.decroly.tienda_decroly.dto.PrecioMonedaDto;
 import es.decroly.tienda_decroly.dto.ProductoPeticionDto;
+import es.decroly.tienda_decroly.dto.TrasladoDto;
 import es.decroly.tienda_decroly.services.PrecioDivisaService;
 import es.decroly.tienda_decroly.services.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -160,6 +161,15 @@ public class ProductoRestController {
             @RequestParam(defaultValue = "5") int tamano,
             @RequestParam(defaultValue = "nombre") String orden) {
         return productoService.listarPagina(pagina, tamano, orden);
+    }
+
+    // POST /api/productos/trasladar?origen=1&destino=2
+    @PutMapping("/trasladar")
+    public TrasladoDto trasladar(@RequestParam Long origen,
+                                 @RequestParam Long destino) {
+        // En el controlador, antes de llamar al servicio
+        System.out.println("Servicio: " + productoService.getClass().getName());
+        return new TrasladoDto(productoService.trasladar(origen, destino));
     }
 
 }

@@ -15,4 +15,6 @@ public interface FamiliaService {
     Familia modificar(Long id, Familia datos);
 
     void borrar(Long id);
+
+    int trasladar(Long origenId, Long destinoId);
 }

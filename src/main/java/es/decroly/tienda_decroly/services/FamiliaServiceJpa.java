@@ -1,11 +1,16 @@
 package es.decroly.tienda_decroly.services;
 
 import es.decroly.tienda_decroly.domain.Familia;
+import es.decroly.tienda_decroly.domain.Producto;
+import es.decroly.tienda_decroly.exceptions.ConflictoException;
 import es.decroly.tienda_decroly.exceptions.PeticionIncorrectaException;
 import es.decroly.tienda_decroly.exceptions.RecursoNoEncontradoException;
 import es.decroly.tienda_decroly.repositories.FamiliaRepository;
+import es.decroly.tienda_decroly.repositories.ProductoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
 
@@ -13,6 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FamiliaServiceJpa  implements  FamiliaService{
     private final FamiliaRepository familiaRepository;
+    private final ProductoRepository productoRepository;
     @Override
     public List<Familia> listar() {
         return familiaRepository.findAll();
@@ -51,6 +57,10 @@ public class FamiliaServiceJpa  implements  FamiliaService{
             throw new RecursoNoEncontradoException(
                     "No existe la familia " + id);
         }
+        if (productoRepository.existsByFamiliaId(id)) {
+            throw new ConflictoException(
+                    "La familia " + id + " tiene productos");
+        }
         familiaRepository.deleteById(id);
 
     }
@@ -59,5 +69,31 @@ public class FamiliaServiceJpa  implements  FamiliaService{
             throw new PeticionIncorrectaException("Nombre obligatorio");
         }
     }
+
+    @Override
+    @Transactional
+    public int trasladar(Long origenId, Long destinoId) {
+        // En ProductoServiceJpa, primera línea de trasladar
+        System.out.println("¿Transacción activa? "
+                + TransactionSynchronizationManager.isActualTransactionActive());
+        Familia destino = familiaRepository.findById(destinoId).orElse(null);
+        if (destino == null) {
+            throw new PeticionIncorrectaException(
+                    "No existe la familia " + destinoId);
+        }
+        List<Producto> productos =
+                productoRepository.findByFamiliaId(origenId);
+        int contador = 0;
+        for (Producto producto : productos) {
+            producto.setFamilia(destino);
+            productoRepository.save(producto);
+            contador++;
+            if (contador == 2) {                          // FALLO SIMULADO
+                throw new RuntimeException("Fallo simulado al trasladar");
+            }
+        }
+        return contador;
+    }
+
 
 }
