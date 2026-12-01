@@ -164,7 +164,7 @@ public class ProductoRestController {
     }
 
     // POST /api/productos/trasladar?origen=1&destino=2
-    @PutMapping("/trasladar")
+    @PostMapping("/trasladar")
     public TrasladoDto trasladar(@RequestParam Long origen,
                                  @RequestParam Long destino) {
         // En el controlador, antes de llamar al servicio
