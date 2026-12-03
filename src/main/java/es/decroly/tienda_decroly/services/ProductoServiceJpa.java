@@ -6,6 +6,7 @@ import es.decroly.tienda_decroly.dto.PaginaProductosDto;
 import es.decroly.tienda_decroly.dto.ProductoPeticionDto;
 import es.decroly.tienda_decroly.exceptions.PeticionIncorrectaException;
 import es.decroly.tienda_decroly.exceptions.RecursoNoEncontradoException;
+import es.decroly.tienda_decroly.mappers.ProductoMapper;
 import es.decroly.tienda_decroly.repositories.FamiliaRepository;
 import es.decroly.tienda_decroly.repositories.ProductoRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.util.List;
 public class ProductoServiceJpa implements ProductoService {
     private final ProductoRepository productoRepository;
     private final FamiliaRepository familiaRepository;
+    private final ProductoMapper productoMapper;
 
     @Override
     public List<Producto> listar() {
@@ -172,9 +174,11 @@ public class ProductoServiceJpa implements ProductoService {
             throw new PeticionIncorrectaException(
                     "No existe la familia " + peticion.familiaId());
         }
-        producto.setNombre(peticion.nombre());
+        /*producto.setNombre(peticion.nombre());
         producto.setPrecio(peticion.precio());
         producto.setStock(peticion.stock());
+        producto.setFamilia(familia);*/
+        productoMapper.copiarDatos(peticion, producto);
         producto.setFamilia(familia);
     }
 

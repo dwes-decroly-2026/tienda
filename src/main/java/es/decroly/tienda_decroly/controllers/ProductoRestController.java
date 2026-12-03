@@ -1,10 +1,8 @@
 package es.decroly.tienda_decroly.controllers;
 
 import es.decroly.tienda_decroly.domain.Producto;
-import es.decroly.tienda_decroly.dto.PaginaProductosDto;
-import es.decroly.tienda_decroly.dto.PrecioMonedaDto;
-import es.decroly.tienda_decroly.dto.ProductoPeticionDto;
-import es.decroly.tienda_decroly.dto.TrasladoDto;
+import es.decroly.tienda_decroly.dto.*;
+import es.decroly.tienda_decroly.mappers.ProductoMapper;
 import es.decroly.tienda_decroly.services.PrecioDivisaService;
 import es.decroly.tienda_decroly.services.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,6 +29,7 @@ public class ProductoRestController {
 
     private final ProductoService productoService;
     private final PrecioDivisaService precioDivisaService;
+    private final ProductoMapper productoMapper;
 
     @Operation(summary = "Listar todos los productos")
     @ApiResponse(responseCode = "200", description = "Lista de productos")
@@ -52,8 +51,14 @@ public class ProductoRestController {
             @PathVariable Long id) {
         return productoService.buscarPorId(id);
     }
+    /*Get generado para utilizr los mapper solo como prueba añadida*/
+    @GetMapping("/mapper/{id}")
+    public ProductoRespuestaDto buscar(@PathVariable Long id) {
+        return productoMapper.aRespuesta(productoService.buscarPorId(id));
+    }
 
 
+    //TODO Implementar crear de nuevo con especificacines del RF-447
     @Operation(summary = "Crear un producto",
             description = "El id lo asigna la tienda; si el cuerpo trae uno, se ignora")
     @ApiResponse(responseCode = "201", description = "Producto creado")
@@ -68,7 +73,7 @@ public class ProductoRestController {
         return ResponseEntity.created(direccion).body(creado);
     }
 
-
+    //FIXME Implementar crear de nuevo con especificacines del RF-448
     @Operation(summary = "Modificar un producto")
     @ApiResponse(responseCode = "200", description = "Producto modificado")
     @ApiResponse(responseCode = "400",
